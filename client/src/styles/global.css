@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  /* Elegant, Deep Forest Green Palette */
+  --color-primary: #114232;       /* Deep Forest Green - Highly professional */
+  --color-secondary: #1A5D45;     /* Rich Pine Green - Professional hover state */
+  --color-accent: #FCDC94;        /* Soft warm accent for warnings/highlights */
+  
+  /* Modern Neutral Structure (Slate/Grey instead of washing everything in green) */
+  --color-bg-dark: #071711;       /* Very dark contrast green */
+  --color-bg-light: #F8FAFC;      /* Slate 50 - Clean crisp background */
+  --color-bg-surface: #FFFFFF;    /* Pure white for cards */
+  
+  /* Typography - readable and sharp */
+  --color-text-main: #0F172A;     /* Slate 900 - Dark, sharp font */
+  --color-text-muted: #64748B;    /* Slate 500 - Professional muted text */
+  --color-border-color: #E2E8F0;  /* Slate 200 - Clean, light borders */
+  
+  /* Semantic Colors */
+  --color-success: #059669;
+  --color-warning: #D97706;
+  --color-danger: #DC2626;
+}
+
+@layer base {
+  body {
+    @apply bg-bg-light text-text-main h-screen overflow-hidden font-sans m-0 p-0 box-border antialiased;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply px-5 py-2.5 rounded-lg border-none font-semibold cursor-pointer transition-all duration-300 flex items-center justify-center gap-2;
+  }
+  .btn-primary {
+    @apply bg-primary text-white hover:bg-secondary hover:shadow-lg hover:-translate-y-0.5 shadow-md;
+  }
+  .card {
+    @apply bg-bg-surface p-6 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 transition-shadow duration-300;
+  }
+  .card:hover {
+    @apply shadow-2xl shadow-slate-200/60;
+  }
+  .input-group {
+    @apply mb-5;
+  }
+  .input-group label {
+    @apply block mb-2 text-text-muted text-sm font-semibold tracking-wide uppercase;
+  }
+  .input-group input, .input-group select, .input-group textarea {
+    @apply w-full p-3.5 border border-border-color rounded-xl outline-none transition-all duration-300 bg-bg-light focus:bg-bg-surface focus:border-primary focus:ring-4 focus:ring-primary/10;
+  }
+  
+  /* Layout */
+  .app-container {
+    @apply h-screen;
+  }
+  .dashboard-layout {
+    @apply flex flex-col h-screen;
+  }
+  .main-content {
+    @apply flex flex-1 overflow-hidden;
+  }
+  .page-view {
+    @apply flex-1 p-8 overflow-y-auto bg-bg-light;
+  }
+  
+  /* Tables */
+  .table-container {
+    @apply w-full overflow-x-auto rounded-xl border border-border-color overflow-hidden bg-bg-surface shadow-md mt-4 text-text-main;
+  }
+  table {
+    @apply w-full border-collapse text-sm text-left;
+  }
+  th {
+    @apply p-4 bg-slate-50 text-text-muted font-bold tracking-wider uppercase text-xs border-b border-border-color;
+  }
+  td {
+    @apply p-4 border-b border-border-color font-medium;
+  }
+  tbody tr {
+    @apply hover:bg-slate-50 transition-colors duration-200;
+  }
+  
+  /* Badges */
+  .badge {
+    @apply px-3 py-1 rounded-full text-xs font-bold tracking-wide inline-flex items-center shadow-sm;
+  }
+  .badge-open {
+    @apply bg-emerald-50 text-emerald-700 border border-emerald-200;
+  }
+  .badge-progress {
+    @apply bg-amber-50 text-amber-700 border border-amber-200;
+  }
+  .badge-closed {
+    @apply bg-slate-100 text-slate-700 border border-slate-200;
+  }
+}
