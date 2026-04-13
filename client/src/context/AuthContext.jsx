@@ -10,9 +10,10 @@ export const AuthProvider = ({ children }) => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        const storedUser = localStorage.getItem('user');
-        if (storedUser) {
-            setUser(JSON.parse(storedUser));
+        const storedData = localStorage.getItem('user');
+        if (storedData) {
+            const parsed = JSON.parse(storedData);
+            setUser(parsed.user);
         }
         setLoading(false);
     }, []);
@@ -21,12 +22,12 @@ export const AuthProvider = ({ children }) => {
         try {
             const { data } = await axios.post('/api/auth/login', { email, password });
             localStorage.setItem('user', JSON.stringify(data));
-            setUser(data);
+            setUser(data.user);
             
             // Redirect based on role
-            if (data.role === 'customer') navigate('/customer/dashboard');
-            else if (data.role === 'support') navigate('/support/dashboard');
-            else if (data.role === 'manager') navigate('/manager/dashboard');
+            if (data.user.role === 'support') navigate('/support/dashboard');
+            else if (data.user.role === 'manager') navigate('/manager/dashboard');
+            else navigate('/login');
 
             return { success: true };
         } catch (error) {
@@ -38,11 +39,11 @@ export const AuthProvider = ({ children }) => {
         try {
             const { data } = await axios.post('/api/auth/register', { name, email, password, role });
             localStorage.setItem('user', JSON.stringify(data));
-            setUser(data);
+            setUser(data.user);
             
-            if (data.role === 'customer') navigate('/customer/dashboard');
-            else if (data.role === 'support') navigate('/support/dashboard');
-            else if (data.role === 'manager') navigate('/manager/dashboard');
+            if (data.user.role === 'support') navigate('/support/dashboard');
+            else if (data.user.role === 'manager') navigate('/manager/dashboard');
+            else navigate('/login');
 
             return { success: true };
         } catch (error) {

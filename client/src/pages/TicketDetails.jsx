@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { ArrowLeft, User, Send, Clock, BadgeCheck, Trash2 } from 'lucide-react';
+import { ArrowLeft, User, Send, Clock, BadgeCheck, Trash2, Phone, MessageCircle } from 'lucide-react';
 
 const TicketDetails = () => {
     const { id } = useParams();
@@ -11,6 +11,17 @@ const TicketDetails = () => {
     const [ticket, setTicket] = useState(null);
     const [comment, setComment] = useState('');
     const [loading, setLoading] = useState(true);
+    const [isCalling, setIsCalling] = useState(false);
+
+    const handleCall = () => {
+        setIsCalling(true);
+        setTimeout(() => {
+            if (window.confirm('Call with customer finished. Do you want to mark this ticket as resolved via phone?')) {
+                updateStatus('Closed', 'Phone');
+            }
+            setIsCalling(false);
+        }, 3000);
+    };
 
     const fetchTicket = async () => {
         try {
@@ -31,7 +42,7 @@ const TicketDetails = () => {
         e.preventDefault();
         if (!comment.trim()) return;
         try {
-            await api.patch(`/tickets/${id}`, { comment });
+            await api.patch(`/tickets/${id}/comment`, { text: comment });
             setComment('');
             fetchTicket();
         } catch (error) {
@@ -39,13 +50,9 @@ const TicketDetails = () => {
         }
     };
 
-    const updateStatus = async (newStatus) => {
-        if (newStatus === 'Closed' && (!ticket.comments || ticket.comments.length === 0)) {
-            alert('Cannot close ticket without customer-support conversation');
-            return;
-        }
+    const updateStatus = async (newStatus, resolutionMethod = 'Interface') => {
         try {
-            await api.patch(`/tickets/${id}`, { status: newStatus });
+            await api.patch(`/tickets/${id}/status`, { status: newStatus, resolutionMethod });
             fetchTicket();
         } catch (error) {
             alert(error.response?.data?.message || 'Error updating status');
@@ -69,6 +76,20 @@ const TicketDetails = () => {
 
     return (
         <div className="max-w-5xl mx-auto">
+            {isCalling && (
+                <div className="fixed inset-0 bg-primary/95 z-[100] flex flex-col items-center justify-center text-white backdrop-blur-md">
+                    <div className="w-32 h-32 bg-white/10 rounded-full flex items-center justify-center animate-pulse mb-8 border border-white/20">
+                        <Phone size={64} className="animate-bounce" />
+                    </div>
+                    <h2 className="text-4xl font-bold mb-3 tracking-tight">Calling {ticket.createdBy?.name}...</h2>
+                    <p className="opacity-70 text-xl font-medium">{ticket.createdBy?.email}</p>
+                    <div className="mt-12 flex gap-3">
+                        <div className="h-3 w-3 bg-white rounded-full animate-bounce"></div>
+                        <div className="h-3 w-3 bg-white rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                        <div className="h-3 w-3 bg-white rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                    </div>
+                </div>
+            )}
             <button onClick={() => navigate(-1)} className="btn bg-transparent border-none p-0 mb-6 text-text-muted hover:text-text-main flex items-center gap-2">
                 <ArrowLeft size={20} /> Back to Dashboard
             </button>
@@ -98,7 +119,7 @@ const TicketDetails = () => {
                                             <p className="text-sm font-bold mb-1 text-text-main">
                                                 {c.user?.name} <span className="font-normal text-xs text-text-muted">({c.user?.role})</span>
                                             </p>
-                                            <p className="text-text-main">{c.content}</p>
+                                            <p className="text-text-main">{c.text}</p>
                                             <p className="text-xs text-text-muted mt-2">{new Date(c.createdAt).toLocaleString()}</p>
                                         </div>
                                     </div>
@@ -149,6 +170,12 @@ const TicketDetails = () => {
                                 <label className="text-xs font-bold text-text-muted block mb-1 uppercase">Priority</label>
                                 <span className={`font-semibold ${ticket.priority === 'High' ? 'text-danger' : 'text-text-main'}`}>{ticket.priority}</span>
                             </div>
+                            {ticket.resolutionMethod && ticket.status === 'Closed' && (
+                                <div>
+                                    <label className="text-xs font-bold text-text-muted block mb-1 uppercase">Resolved Via</label>
+                                    <span className="badge badge-in-progress">{ticket.resolutionMethod}</span>
+                                </div>
+                            )}
                             <div>
                                 <label className="text-xs font-bold text-text-muted block mb-1 uppercase">Created At</label>
                                 <div className="flex items-center gap-1.5 text-sm text-text-main font-medium"><Clock size={16} /> {new Date(ticket.createdAt).toLocaleString()}</div>
@@ -158,10 +185,14 @@ const TicketDetails = () => {
 
                     {(user.role === 'support' || user.role === 'manager') && ticket.status !== 'Closed' && (
                         <div className="card bg-emerald-50 border-emerald-100">
-                            <h3 className="mb-4 text-lg font-semibold text-text-main">Manage Status</h3>
+                            <h3 className="mb-4 text-lg font-semibold text-text-main">Direct Actions</h3>
                             <div className="flex flex-col gap-3">
+                                <button onClick={handleCall} className="btn bg-green-600 text-white hover:bg-green-700 justify-center text-sm font-bold shadow-md"><Phone size={16} /> Call Customer</button>
+                                <div className="h-px bg-border-color my-1"></div>
+                                <h4 className="text-xs font-bold text-text-muted uppercase mb-1">Status Management</h4>
                                 <button onClick={() => updateStatus('In Progress')} className="btn bg-white border border-border-color text-text-main hover:bg-bg-light justify-center font-semibold text-sm">Mark In Progress</button>
-                                <button onClick={() => updateStatus('Closed')} className="btn bg-primary text-white hover:bg-secondary justify-center text-sm"><BadgeCheck size={18} /> Close Ticket</button>
+                                <button onClick={() => updateStatus('Closed', 'Chat')} className="btn bg-indigo-600 text-white hover:bg-indigo-700 justify-center text-sm font-bold shadow-md"><MessageCircle size={16} /> Resolve via Chat</button>
+                                <button onClick={() => updateStatus('Closed', 'Interface')} className="btn bg-primary text-white hover:bg-secondary justify-center text-sm font-bold shadow-md"><BadgeCheck size={18} /> Standard Resolve</button>
                             </div>
                         </div>
                     )}

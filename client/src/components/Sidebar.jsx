@@ -7,11 +7,6 @@ const Sidebar = () => {
     const { user } = useAuth();
 
     const menuItems = {
-        customer: [
-            { label: 'Dashboard', path: '/customer/dashboard', icon: <LayoutDashboard size={20} /> },
-            { label: 'New Ticket', path: '/customer/create-ticket', icon: <PlusCircle size={20} /> },
-            { label: 'My Tickets', path: '/customer/my-tickets', icon: <List size={20} /> },
-        ],
         support: [
             { label: 'Dashboard', path: '/support/dashboard', icon: <LayoutDashboard size={20} /> },
         ],

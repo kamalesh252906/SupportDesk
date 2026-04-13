@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 
 const Login = () => {
     const [isLogin, setIsLogin] = useState(true);
-    const [formData, setFormData] = useState({ name: '', email: '', password: '', role: 'customer' });
+    const [formData, setFormData] = useState({ name: '', email: '', password: '', role: 'support' });
     const { login, register } = useAuth();
     const [error, setError] = useState('');
 
@@ -67,7 +67,6 @@ const Login = () => {
                         <div className="flex flex-col gap-1.5 text-text-main">
                             <label className="text-sm font-semibold text-text-muted">Join As</label>
                             <select onChange={(e) => setFormData({...formData, role: e.target.value})} className="w-full p-3 bg-white border border-border-color rounded-lg outline-none focus:border-primary">
-                                <option value="customer">Customer</option>
                                 <option value="support">Support Agent</option>
                                 <option value="manager">Support Manager</option>
                             </select>

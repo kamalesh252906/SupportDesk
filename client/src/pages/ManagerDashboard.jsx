@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
-import { BarChart3, Users, Ticket, CheckSquare, TrendingUp, AlertCircle, UserPlus, Filter as FilterIcon, Trash2 } from 'lucide-react';
+import { BarChart3, Users, Ticket, CheckSquare, TrendingUp, AlertCircle, UserPlus, Filter as FilterIcon, Trash2, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const ManagerDashboard = () => {
@@ -24,6 +24,19 @@ const ManagerDashboard = () => {
             setAgents(agentsRes.data);
         } catch (error) {
             console.error('Error fetching manager data', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleSync = async () => {
+        setLoading(true);
+        try {
+            await api.post('/tickets/sync');
+            fetchData();
+            alert('100 Tickets synced from Public API!');
+        } catch (error) {
+            alert('Failed to sync tickets');
         } finally {
             setLoading(false);
         }
@@ -64,9 +77,19 @@ const ManagerDashboard = () => {
 
     return (
         <div className="pb-8">
-            <div className="mb-8">
-                <h1 className="text-2xl font-bold text-text-main">Manager Command Center</h1>
-                <p className="text-text-muted mt-1">Real-time oversight of support operations and team distribution.</p>
+            <div className="mb-8 flex justify-between items-end">
+                <div>
+                    <h1 className="text-2xl font-bold text-text-main">Manager Command Center</h1>
+                    <p className="text-text-muted mt-1">Real-time oversight of support operations and team distribution.</p>
+                </div>
+                <button 
+                    onClick={handleSync}
+                    disabled={loading}
+                    className="btn btn-primary flex items-center gap-2"
+                >
+                    <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
+                    Sync 100 API Tickets
+                </button>
             </div>
 
             {/* Stats Cards */}
@@ -175,6 +198,45 @@ const ManagerDashboard = () => {
                         </table>
                     </div>
                 )}
+            </div>
+
+            {/* Agents Management Section */}
+            <div className="card mt-8">
+                <div className="flex justify-between items-center mb-6 border-b border-border-color pb-4">
+                    <h3 className="flex items-center gap-2 text-lg font-semibold text-text-main"><Users size={20} className="text-primary" /> Active Support Agents</h3>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {agents.map(agent => (
+                        <div key={agent._id} className="p-4 rounded-xl border border-border-color bg-bg-light hover:shadow-md transition-all flex flex-col gap-3">
+                            <div className="flex justify-between items-start">
+                                <div className="flex items-center gap-3">
+                                    <div className="bg-primary/10 text-primary p-2 rounded-full"><Users size={18} /></div>
+                                    <div>
+                                        <div className="font-bold text-text-main">{agent.name}</div>
+                                        <div className="text-xs text-text-muted">{agent.email}</div>
+                                    </div>
+                                </div>
+                                <button 
+                                    onClick={async () => {
+                                        if(window.confirm(`Delete agent ${agent.name}?`)) {
+                                            try {
+                                                await api.delete(`/auth/${agent._id}`);
+                                                fetchData();
+                                            } catch (e) { alert('Delete failed'); }
+                                        }
+                                    }}
+                                    className="p-1.5 hover:bg-red-100 text-red-500 rounded-md transition-colors"
+                                ><Trash2 size={16} /></button>
+                            </div>
+                            <div className="flex justify-between items-center text-xs mt-2 border-t border-border-color pt-3">
+                                <span className="font-bold uppercase text-primary">Status: Active</span>
+                                <span className="text-text-muted">ID: {agent._id.slice(-6)}</span>
+                            </div>
+                        </div>
+                    ))}
+                    {agents.length === 0 && <p className="text-center col-span-full py-8 text-text-muted">No agents found.</p>}
+                </div>
             </div>
         </div>
     );
