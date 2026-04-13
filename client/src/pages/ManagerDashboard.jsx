@@ -88,7 +88,7 @@ const ManagerDashboard = () => {
                     className="btn btn-primary flex items-center gap-2"
                 >
                     <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
-                    Sync 100 API Tickets
+                    Refresh Tickets
                 </button>
             </div>
 

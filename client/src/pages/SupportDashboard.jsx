@@ -8,7 +8,7 @@ const SupportDashboard = () => {
     const { user } = useAuth();
     const [tickets, setTickets] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [view, setView] = useState('Queue'); // Queue or Mine
+    const [view, setView] = useState('Workspace'); // Workspace or Pool
     const [filter, setFilter] = useState('All');
 
     const fetchTickets = async () => {
@@ -23,12 +23,25 @@ const SupportDashboard = () => {
         }
     };
 
+    const handleSync = async () => {
+        setLoading(true);
+        try {
+            await api.post('/tickets/sync');
+            fetchTickets();
+            alert('Support Queue Refreshed with 100 API Tickets!');
+        } catch (error) {
+            alert('Failed to refresh queue');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
         fetchTickets();
     }, []);
 
     const filteredTickets = tickets.filter(t => {
-        const matchesView = view === 'Queue' ? (!t.assignedTo) : (t.assignedTo?._id === user?._id);
+        const matchesView = view === 'Pool' ? (!t.assignedTo) : (t.assignedTo?._id === user?.id);
         const matchesFilter = filter === 'All' ? true : t.priority === filter;
         return matchesView && matchesFilter;
     });
@@ -58,22 +71,22 @@ const SupportDashboard = () => {
         <div>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-text-main">Support Dashboard</h1>
-                    <p className="text-text-muted mt-1">Currently managing {view === 'Queue' ? 'Open Queue' : 'Your Tickets'}.</p>
+                    <h1 className="text-2xl font-bold text-text-main">Support Command Center</h1>
+                    <p className="text-text-muted mt-1">Focusing on {view === 'Pool' ? 'Unassigned Ticket Pool' : 'Your Personal Workspace'}.</p>
                 </div>
                 <div className="flex flex-wrap gap-3 items-center">
                     <div className="bg-emerald-50/50 p-1 rounded-lg flex border border-border-color">
                         <button 
-                            onClick={() => setView('Queue')} 
-                            className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${view === 'Queue' ? 'bg-white shadow-sm text-primary' : 'text-text-muted hover:text-text-main'}`}
+                            onClick={() => setView('Workspace')} 
+                            className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${view === 'Workspace' ? 'bg-white shadow-sm text-primary font-bold' : 'text-text-muted hover:text-text-main'}`}
                         >
-                            Open Queue
+                            My Workspace
                         </button>
                         <button 
-                            onClick={() => setView('Mine')} 
-                            className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${view === 'Mine' ? 'bg-white shadow-sm text-primary' : 'text-text-muted hover:text-text-main'}`}
+                            onClick={() => setView('Pool')} 
+                            className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${view === 'Pool' ? 'bg-white shadow-sm text-primary font-bold' : 'text-text-muted hover:text-text-main'}`}
                         >
-                            My Assigned
+                            Ticket Pool
                         </button>
                     </div>
                     <select value={filter} onChange={(e) => setFilter(e.target.value)} className="btn bg-white border border-border-color text-sm text-text-main">
@@ -82,8 +95,9 @@ const SupportDashboard = () => {
                         <option value="Medium">Medium</option>
                         <option value="Low">Low</option>
                     </select>
-                    <button onClick={fetchTickets} className="btn btn-primary p-3">
+                    <button onClick={handleSync} className="btn btn-primary flex items-center gap-2">
                         <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
+                        <span>Refresh Tickets</span>
                     </button>
                 </div>
             </div>
