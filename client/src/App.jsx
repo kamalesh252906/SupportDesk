@@ -1,3 +1,4 @@
+import { Toaster } from 'react-hot-toast';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -11,6 +12,7 @@ import TicketDetails from './pages/TicketDetails';
 function App() {
   return (
     <Router>
+      <Toaster position="top-right" reverseOrder={false} />
       <AuthProvider>
         <div className="app-container">
           <Routes>

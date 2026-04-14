@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { BarChart3, Users, Ticket, CheckSquare, TrendingUp, AlertCircle, UserPlus, Filter as FilterIcon, Trash2, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
+import toast from 'react-hot-toast';
 
 const ManagerDashboard = () => {
     const [tickets, setTickets] = useState([]);
@@ -34,9 +35,9 @@ const ManagerDashboard = () => {
         try {
             await api.post('/tickets/sync');
             fetchData();
-            alert('100 Tickets synced from Public API!');
+            toast.success('Refreshed Successfully');
         } catch (error) {
-            alert('Failed to sync tickets');
+            toast.error('Failed to sync tickets');
         } finally {
             setLoading(false);
         }
@@ -50,9 +51,9 @@ const ManagerDashboard = () => {
         try {
             await api.patch(`/tickets/${ticketId}/assign`, { assignedTo: agentId });
             fetchData();
-            alert('Ticket assigned successfully');
+            toast.success('Ticket assigned successfully');
         } catch (error) {
-            alert(error.response?.data?.message || 'Failed to assign ticket');
+            toast.error(error.response?.data?.message || 'Failed to assign ticket');
         }
     };
 
@@ -62,9 +63,10 @@ const ManagerDashboard = () => {
                 await api.delete(`/tickets/${id}`);
                 // Refresh data to update stats and list
                 fetchData();
+                toast.success('Ticket deleted successfully');
             } catch (error) {
                 console.error(error);
-                alert('Failed to delete ticket');
+                toast.error('Failed to delete ticket');
             }
         }
     };
@@ -223,7 +225,8 @@ const ManagerDashboard = () => {
                                             try {
                                                 await api.delete(`/auth/${agent._id}`);
                                                 fetchData();
-                                            } catch (e) { alert('Delete failed'); }
+                                                toast.success('Agent removed successfully');
+                                            } catch (e) { toast.error('Delete failed'); }
                                         }
                                     }}
                                     className="p-1.5 hover:bg-red-100 text-red-500 rounded-md transition-colors"

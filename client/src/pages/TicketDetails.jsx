@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { ArrowLeft, User, Send, Clock, BadgeCheck, Trash2, Phone, MessageCircle } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 const TicketDetails = () => {
     const { id } = useParams();
@@ -45,8 +46,9 @@ const TicketDetails = () => {
             await api.patch(`/tickets/${id}/comment`, { text: comment });
             setComment('');
             fetchTicket();
+            toast.success('Reply sent');
         } catch (error) {
-            alert(error.response?.data?.message || 'Error adding comment');
+            toast.error(error.response?.data?.message || 'Error adding comment');
         }
     };
 
@@ -54,8 +56,9 @@ const TicketDetails = () => {
         try {
             await api.patch(`/tickets/${id}/status`, { status: newStatus, resolutionMethod });
             fetchTicket();
+            toast.success(`Ticket marked as ${newStatus}`);
         } catch (error) {
-            alert(error.response?.data?.message || 'Error updating status');
+            toast.error(error.response?.data?.message || 'Error updating status');
         }
     };
 
@@ -63,10 +66,11 @@ const TicketDetails = () => {
         if (window.confirm('Are you sure you want to delete this ticket?')) {
             try {
                 await api.delete(`/tickets/${id}`);
+                toast.success('Ticket deleted successfully');
                 navigate(-1);
             } catch (error) {
                 console.error(error);
-                alert('Failed to delete ticket');
+                toast.error('Failed to delete ticket');
             }
         }
     };

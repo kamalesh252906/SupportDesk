@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { RefreshCw, LayoutList, CheckSquare, AlertTriangle, MessageSquare, ClipboardCheck, Trash2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 const SupportDashboard = () => {
     const { user } = useAuth();
@@ -28,9 +29,9 @@ const SupportDashboard = () => {
         try {
             await api.post('/tickets/sync');
             fetchTickets();
-            alert('Support Queue Refreshed with 100 API Tickets!');
+            toast.success('Support Queue Refreshed with 100 API Tickets!');
         } catch (error) {
-            alert('Failed to refresh queue');
+            toast.error('Failed to refresh queue');
         } finally {
             setLoading(false);
         }
@@ -50,8 +51,9 @@ const SupportDashboard = () => {
         try {
             await api.patch(`/tickets/${id}/assign`);
             fetchTickets();
+            toast.success('Ticket claimed successfully');
         } catch (error) {
-            alert(error.response?.data?.message || 'Error assigning ticket');
+            toast.error(error.response?.data?.message || 'Error assigning ticket');
         }
     };
 
@@ -60,9 +62,10 @@ const SupportDashboard = () => {
             try {
                 await api.delete(`/tickets/${id}`);
                 fetchTickets();
+                toast.success('Ticket deleted successfully');
             } catch (error) {
                 console.error(error);
-                alert('Failed to delete ticket');
+                toast.error('Failed to delete ticket');
             }
         }
     };
